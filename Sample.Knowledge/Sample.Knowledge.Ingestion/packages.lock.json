@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net10.0": {
+      "PdfPig": {
+        "type": "Direct",
+        "requested": "[0.1.10, )",
+        "resolved": "0.1.10",
+        "contentHash": "9baMcYq7yL0QuaI0ZGq24EB5HY6oVa8ZhspEgYfo4gXpTLqk8RMIMlxtWr3mwuxguheIdscIFH2TN77y5y4L8g=="
+      },
+      "sample.knowledge.core": {
+        "type": "Project"
+      }
+    }
+  }
+}

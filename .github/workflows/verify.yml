@@ -1,0 +1,31 @@
+name: verify
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  demo:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - run: python3 Sample.Knowledge/tools/audit.py
+      - run: python3 Sample.Knowledge/tools/test_publication.py
+      - run: dotnet restore Sample.Knowledge/Sample.Knowledge.slnx --locked-mode
+      - run: dotnet build Sample.Knowledge/Sample.Knowledge.slnx --no-restore
+      - run: dotnet run --no-build --project Sample.Knowledge/Sample.Knowledge.RetrievalEval -- --checks
+      - run: dotnet run --no-build --project Sample.Knowledge/Sample.Knowledge.RetrievalEval
+      - run: dotnet run --no-build --project Sample.Knowledge/Sample.Knowledge.RetrievalEval -- --compare
+      - name: Exercise the read-only tools and check the frozen walkthrough
+        run: |
+          dotnet run --no-build --project Sample.Knowledge/src/Sample.Knowledge &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          curl -fsS --retry 8 --retry-delay 1 --retry-connrefused http://127.0.0.1:6254/api/overview > /dev/null
+          python3 Sample.Knowledge/tools/smoke.py
+          python3 Sample.Knowledge/tools/scenarios.py
+          python3 Sample.Knowledge/tools/test_images.py
+          python3 Sample.Knowledge/tools/export_demo.py
+          git diff --exit-code -- docs/index.html

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 180" role="img" aria-label="Proof revision 2 differs from artwork revision 3">
+<rect width="760" height="180" rx="16" fill="#102f38"/>
+<g font-family="sans-serif" font-size="22" fill="#bde8d9"><text x="38" y="48">INK-42   /   PROOF CHECK</text>
+<text x="38" y="115" fill="white">Signed  v2</text><text x="247" y="115" fill="white">Artwork  v3</text>
+<path d="M178 107h45m-12-10 12 10-12 10" stroke="#bde8d9" fill="none"/>
+<rect x="455" y="77" width="265" height="60" rx="30" fill="#f5c27b"/><text x="484" y="115" fill="#102f38">Approval required</text></g></svg>

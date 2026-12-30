@@ -1,0 +1,185 @@
+[
+  {
+    "id": "studio",
+    "title": "稿件校樣",
+    "aliases": [
+      "打樣",
+      "校對",
+      "確認稿"
+    ],
+    "sources": [
+      "proof",
+      "revision",
+      "proof-guide",
+      "formats",
+      "poster"
+    ],
+    "dependsOn": [],
+    "reads": [
+      "ArtRevision"
+    ],
+    "writes": [
+      "ProofStamp"
+    ],
+    "methods": [
+      "PreviewApproval"
+    ],
+    "owner": "稿件工作室"
+  },
+  {
+    "id": "checkout",
+    "title": "結帳收款",
+    "aliases": [
+      "付款",
+      "結帳"
+    ],
+    "sources": [
+      "payment"
+    ],
+    "dependsOn": [],
+    "reads": [
+      "Basket"
+    ],
+    "writes": [
+      "PaidMark"
+    ],
+    "methods": [
+      "Holds"
+    ],
+    "owner": "結帳小隊"
+  },
+  {
+    "id": "stock",
+    "title": "紙庫",
+    "aliases": [
+      "紙材",
+      "庫存"
+    ],
+    "sources": [
+      "paper",
+      "stockout"
+    ],
+    "dependsOn": [],
+    "reads": [
+      "PaperSpec"
+    ],
+    "writes": [
+      "SheetBin"
+    ],
+    "methods": [],
+    "owner": "材料小隊"
+  },
+  {
+    "id": "press",
+    "title": "拼版排印",
+    "aliases": [
+      "拼版",
+      "併印",
+      "開印",
+      "印刷"
+    ],
+    "sources": [
+      "pool",
+      "capacity",
+      "pool-v1",
+      "trial",
+      "threshold-note",
+      "proof"
+    ],
+    "dependsOn": [
+      "studio",
+      "checkout",
+      "stock"
+    ],
+    "reads": [
+      "ProofStamp",
+      "PaidMark",
+      "SheetBin"
+    ],
+    "writes": [
+      "SheetRun"
+    ],
+    "methods": [
+      "PlanSheet"
+    ],
+    "owner": "排印小隊"
+  },
+  {
+    "id": "finish",
+    "title": "乾燥加工",
+    "aliases": [
+      "燙箔",
+      "乾燥"
+    ],
+    "sources": [
+      "dry",
+      "sleeve"
+    ],
+    "dependsOn": [
+      "press"
+    ],
+    "reads": [
+      "SheetRun"
+    ],
+    "writes": [
+      "FinishTicket"
+    ],
+    "methods": [
+      "DryMinutes"
+    ],
+    "owner": "工藝小隊"
+  },
+  {
+    "id": "packing",
+    "title": "合寄包裝",
+    "aliases": [
+      "合寄",
+      "併包",
+      "出貨"
+    ],
+    "sources": [
+      "dispatch",
+      "cartons",
+      "sleeve"
+    ],
+    "dependsOn": [
+      "finish"
+    ],
+    "reads": [
+      "FinishTicket",
+      "SheetRun"
+    ],
+    "writes": [
+      "Envelope"
+    ],
+    "methods": [
+      "PlanParcel"
+    ],
+    "owner": "裝箱小隊"
+  },
+  {
+    "id": "help",
+    "title": "訂單追蹤",
+    "aliases": [
+      "客服",
+      "訂單"
+    ],
+    "sources": [
+      "trace"
+    ],
+    "dependsOn": [
+      "press",
+      "packing"
+    ],
+    "reads": [
+      "SheetRun",
+      "Envelope",
+      "ProofStamp"
+    ],
+    "writes": [],
+    "methods": [
+      "Trace"
+    ],
+    "owner": "體驗小隊"
+  }
+]

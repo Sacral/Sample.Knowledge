@@ -1,0 +1,13 @@
+**
+!Sample.Knowledge/
+!Sample.Knowledge/src/
+!Sample.Knowledge/src/Sample.Knowledge.Core/
+!Sample.Knowledge/Sample.Knowledge.Ingestion/
+!Sample.Knowledge/Sample.Knowledge.RetrievalEval/
+!Sample.Knowledge/**/*.cs
+!Sample.Knowledge/**/*.csproj
+!Sample.Knowledge/**/packages.lock.json
+!Sample.Knowledge/Sample.Knowledge.RetrievalEval/golden-set.json
+!Sample.Knowledge/Sample.Knowledge.RetrievalEval/passage-set.json
+**/bin/
+**/obj/

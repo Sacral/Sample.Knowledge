@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sample.Knowledge · 潮汐印所</title><link rel="stylesheet" href="style.css">
+<script defer src="app.js"></script>
+</head>
+<body>
+<header><div class="wrap bar"><div class="brand"><i aria-hidden="true"></i>潮汐印所 <small>Sample.Knowledge</small></div><div class="version" id="version">V2 / LAB</div></div></header>
+<main class="wrap">
+<aside class="guide" aria-label="知識平台展示範圍">
+<div class="guide-title"><strong>知識平台互動導覽</strong><span>本頁不含 AI 助理或 LLM 對話</span></div>
+<p id="source-note">本機版透過 API 查詢虛構資料，支援自由搜尋文件。結果由你自行核對。</p>
+<nav aria-label="導覽情境"><a href="#orders">01 客服追查</a><a href="#rules">02 規格查證</a><a href="#impact">03 變更影響</a></nav>
+<p>完整體驗需要你自己的 AI 用戶端，並連接本專案的 MCP Server，才能用自然語言提問、讓 AI 選用工具並整理證據。</p>
+<details><summary>如何用自己的 AI 測試完整流程？</summary>
+<ol>
+<li>取得完整專案並安裝 .NET 10 SDK。在專案根目錄執行以下指令，保持服務運作。<code>dotnet run --project Sample.Knowledge/src/Sample.Knowledge</code></li>
+<li>使用已能存取 LLM、支援 MCP Streamable HTTP 且能連到本機的 AI 用戶端。新增以下 MCP 端點，確認能列出工具。<code>http://127.0.0.1:6254/mcp</code></li>
+<li>在你的 AI 用戶端提問，觀察它是否同時查了訂單和規格。<blockquote>請用 MCP 查 INK-41。它已付款也已簽樣，為什麼還在等？請列出同一印次的合格格數，並引用現行規格的名稱、日期和原文。</blockquote></li>
+</ol>
+<p>核對重點：<b>INK-41 本身沒有缺件，但 WAVE-A 只有 8 格，未達 9 格。</b>可查看 AI 是否呼叫了 <b>order_holds</b>、<b>run_trace</b> 和 <b>find_sources</b> 等工具。實際順序由用戶端決定。</p>
+<p>只操作本頁或直接測試 MCP 工具，不需要 LLM。向量模式的 Embedding 模型只用來檢索文字。本頁不接收任何 AI 金鑰。</p>
+</details>
+</aside>
+<div class="intro" id="orders"><div><div class="kicker">01 &nbsp; 客服追查 · 查資料 &nbsp; / &nbsp; ORDER DIAGNOSTICS</div><h1>這一批，能開印了嗎？</h1><p>比對付款、簽樣和整批格數。這裡用訂單快照試算，不會自動查規格。</p></div>
+<label>選擇訂單<select id="order" aria-label="選擇訂單"></select></label></div>
+<div id="error" role="alert"></div>
+<section class="board">
+<div class="sheet">
+<div class="row"><strong id="run"></strong><span id="status"></span></div>
+<div class="numbers"><b id="count">—</b> 格入版 <span id="paper"></span></div>
+<div id="tiles" aria-label="拼版示意圖"></div>
+<div class="legend"><span>已入版</span><span>本次試算新增</span><span>空格</span></div>
+</div>
+<div class="check">
+<div class="row"><h2>排印診斷</h2><small id="job"></small></div>
+<div id="steps" aria-live="polite"></div>
+<button id="preview" aria-pressed="false">試算確認新版後的結果 →</button><p id="explain"></p>
+</div>
+</section>
+<div class="intro" id="rules"><div><div class="kicker">02 &nbsp; 規格查證 · 查規則 &nbsp; / &nbsp; EVIDENCE</div><h2>哪一條規格支持這個判斷？</h2><p>試查海報出血或可印尺寸，核對原文與附圖。搜尋「浮標試營運」可比較歷史版本。</p></div><label class="toggle"><input type="checkbox" id="history"> 包含歷史與討論</label></div>
+<form><input id="q" aria-label="搜尋文件" value="印製過程要怎麼印？" maxlength="400" required><button>查證</button></form>
+<div class="chips"><button>那我想印a0海報要設定多少出血</button><button>我想知道有哪些大小可以印?</button><button>印製過程要怎麼印？</button><button>WAVE-A 試算</button><button>拼版開印門檻</button><button>校樣確認版次</button><button>PlanSheet</button><button>合寄要等誰</button><button>浮標試營運</button></div>
+<p id="signal" role="status"></p><div id="hits"></div>
+<div class="intro" id="impact"><div><div class="kicker">03 &nbsp; 變更影響 · 查關係 &nbsp; / &nbsp; IMPACT</div><h2>規格改了，誰要一起檢查？</h2><p>從元件目錄追查下游依賴與資料讀寫，列出需要複查的範圍。是否修改由人判斷。</p></div>
+<label>起點元件<select id="component"></select></label></div>
+<section class="impact"><div id="graph"></div><p id="detail"></p></section>
+<footer>SAMPLE.KNOWLEDGE &nbsp; / &nbsp; SYNTHETIC DATA &nbsp; · &nbsp; READ ONLY <span>MCP &nbsp; /mcp</span></footer>
+</main></body></html>

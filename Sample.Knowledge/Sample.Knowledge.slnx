@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="src/Sample.Knowledge.Core/Sample.Knowledge.Core.csproj" />
+  <Project Path="src/Sample.Knowledge/Sample.Knowledge.csproj" />
+  <Project Path="Sample.Knowledge.Ingestion/Sample.Knowledge.Ingestion.csproj" />
+  <Project Path="Sample.Knowledge.RetrievalEval/Sample.Knowledge.RetrievalEval.csproj" />
+</Solution>

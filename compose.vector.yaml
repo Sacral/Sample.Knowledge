@@ -1,0 +1,64 @@
+x-search: &search
+  SHOP_MODE: vector
+  SHOP_DIM: "1024"
+  SHOP_MODEL: "BAAI/bge-m3@${BGE_REVISION:?Set BGE_REVISION}-cls"
+  SHOP_DOCS: /knowledge
+  SHOP_STATE: /index/editions
+  SHOP_IMAGE_DIR: /figures
+  TEI_URL: http://tei:80/
+  QDRANT_URL: http://qdrant:6333/
+  QDRANT_API_KEY: ${QDRANT_API_KEY:?Set QDRANT_API_KEY}
+x-job: &job
+  image: tideprint-jobs:local
+  build:
+    context: .
+    dockerfile: Dockerfile.jobs
+  environment: *search
+  volumes:
+    - ./sample文件:/knowledge:ro
+    - ${TIDEPRINT_DATA:?Set TIDEPRINT_DATA}/index:/index
+    - ${TIDEPRINT_DATA}/images:/figures
+  profiles: ["jobs"]
+  read_only: true
+  tmpfs: ["/tmp"]
+  security_opt: ["no-new-privileges:true"]
+services:
+  mcp:
+    environment:
+      <<: *search
+      SHOP_QUERY_LOG: ${TIDEPRINT_QUERY_LOG:-summary}
+      SHOP_QUERY_LOG_DIR: /query-logs
+    volumes:
+      - ${TIDEPRINT_DATA}/index:/index:ro
+      - ${TIDEPRINT_DATA}/images:/figures:ro
+      - ${TIDEPRINT_LOG_DIR:-${TIDEPRINT_DATA}/logs}:/query-logs
+    depends_on:
+      - qdrant
+      - tei
+  qdrant:
+    image: qdrant/qdrant:v1.15.5
+    environment:
+      QDRANT__TELEMETRY_DISABLED: "true"
+      QDRANT__SERVICE__API_KEY: ${QDRANT_API_KEY}
+    volumes:
+      - qdrant-data:/qdrant/storage
+  tei:
+    image: ghcr.io/huggingface/text-embeddings-inference:cpu-1.8.1
+    mem_limit: 4g
+    memswap_limit: 4g
+    cpus: 3
+    command: ["--model-id", "/model", "--pooling", "cls", "--auto-truncate", "--max-batch-tokens", "512", "--max-batch-requests", "2", "--max-concurrent-requests", "4", "--max-client-batch-size", "8", "--tokenization-workers", "2"]
+    environment:
+      HF_HUB_OFFLINE: "1"
+      OMP_NUM_THREADS: "3"
+      RAYON_NUM_THREADS: "2"
+    volumes:
+      - ${TIDEPRINT_DATA}/models/bge-m3-${BGE_REVISION}:/model:ro
+  ingest:
+    <<: *job
+    entrypoint: ["dotnet", "/jobs/ingest/Sample.Knowledge.Ingestion.dll"]
+  eval:
+    <<: *job
+    entrypoint: ["dotnet", "/jobs/eval/Sample.Knowledge.RetrievalEval.dll"]
+volumes:
+  qdrant-data:

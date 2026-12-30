@@ -1,0 +1,19 @@
+name: tideprint-lab
+services:
+  qdrant:
+    image: qdrant/qdrant:v1.15.5
+    ports: ["127.0.0.1:6333:6333"]
+    environment:
+      QDRANT__TELEMETRY_DISABLED: "true"
+      QDRANT__SERVICE__API_KEY: ${QDRANT_API_KEY:?Set a local random key before starting the vector profile}
+    volumes:
+      - vectors:/qdrant/storage
+  tei:
+    image: ghcr.io/huggingface/text-embeddings-inference:cpu-1.8.1
+    command: ["--model-id", "BAAI/bge-m3", "--max-batch-tokens", "8192", "--max-client-batch-size", "8"]
+    ports: ["127.0.0.1:8081:80"]
+    volumes:
+      - models:/data
+volumes:
+  vectors:
+  models:

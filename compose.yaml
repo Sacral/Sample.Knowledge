@@ -1,0 +1,25 @@
+name: tideprint-demo
+services:
+  mcp:
+    image: tideprint-mcp:local
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "127.0.0.1:6254:6254"
+    environment:
+      SHOP_MODE: local
+    volumes:
+      - ./sample文件:/knowledge:ro
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:6254/api/overview"]
+      interval: 15s
+      start_period: 6s
+      timeout: 5s
+      retries: 3
